@@ -10,9 +10,8 @@ test('CI checks out source, configures supported Node, installs cleanly, and run
   assert.match(workflow, /uses:\s*actions\/checkout@\S+/, 'CI must check out the source');
   assert.match(workflow, /uses:\s*actions\/setup-node@\S+/, 'CI must configure Node');
 
-  const nodeVersion = workflow.match(/node-version:\s*["']?(\d+)["']?/);
-  assert.ok(nodeVersion, 'CI must declare a Node version');
-  assert.ok(Number(nodeVersion[1]) >= 20, 'CI Node version must satisfy package engines');
+  assert.match(workflow, /node-version:\s*\$\{\{\s*matrix\.node-version\s*\}\}/, 'CI must use the Node version matrix');
+  assert.match(workflow, /node-version:\s*\[20,\s*22,\s*24\]/, 'CI must cover supported Node 20, 22, and 24');
 
   const install = workflow.indexOf('- run: npm ci');
   const releaseCheck = workflow.indexOf('- run: npm run release:check');
