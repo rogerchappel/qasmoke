@@ -24,7 +24,7 @@ export function checkRegistryAvailability(packageName, version, run = spawnSync)
   }
 
   const diagnostic = `${result.stderr ?? ''}\n${result.stdout ?? ''}`;
-  if (result.status === 1 && /E404|404 Not Found/i.test(diagnostic)) return 'absent';
+  if (result.status === 1 && /^npm error code E404\s*\n(?:npm error 404 Not Found\s*)?$/i.test(diagnostic.trim())) return 'absent';
 
   throw new Error(`npm registry lookup failed for ${spec}: ${diagnostic.trim() || `exit ${result.status}`}`);
 }
