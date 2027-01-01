@@ -129,6 +129,23 @@ test('generate rejects prompt sources without non-blank prompts before creating 
   }
 });
 
+test('generate help warns that --out is a write destination', () => {
+  const result = runCli(['--help']);
+  assert.equal(result.status, 0);
+  assert.ok(result.stdout.includes('Generate writes pack.json under --out (default: fixtures/generated); choose a disposable directory.'));
+});
+
+test('generate --out . writes into the requested directory', async () => {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'qasmoke-cli-out-'));
+  const promptsPath = path.join(tempDir, 'prompts.txt');
+  await writeFile(promptsPath, 'A prompt\n', 'utf8');
+  const result = spawnSync(process.execPath, [path.resolve('dist/cli.js'), 'generate', promptsPath, '--out', '.'], {
+    encoding: 'utf8', cwd: tempDir
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(existsSync(path.join(tempDir, 'pack.json')), true);
+});
+
 test('generate creates a pack from a non-empty prompts source', async () => {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'qasmoke-cli-prompts-'));
   const promptsPath = path.join(tempDir, 'prompts.txt');
