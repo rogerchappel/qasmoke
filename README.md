@@ -116,7 +116,9 @@ qasmoke generate fixtures/prompts.txt --name starter-pack --out fixtures/generat
 
 The prompts file must contain at least one non-blank prompt. Empty and
 whitespace-only files are rejected before the output directory or `pack.json`
-is created.
+is created. Generation writes `pack.json` under `--out` (default:
+`fixtures/generated`); `--out .` targets the current directory, so choose a
+disposable output directory to avoid writing into a project root.
 
 ## Fixture format
 
